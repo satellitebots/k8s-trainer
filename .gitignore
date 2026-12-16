@@ -1,0 +1,4 @@
+.DS_Store
+Thumbs.db
+*.log
+.git-sha1-backup/

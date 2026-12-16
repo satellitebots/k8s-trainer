@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K8s Network Trainer</title>
+<meta name="claude:search" content="A self-study trainer for Kubernetes with a focus on networking, CNI plugins and Cilium/eBPF. Each section has an illustrated lesson with step-through packet walk diagrams, a simulated terminal lab that checks real kubectl, ip and cilium commands, and a multiple-choice quiz. Includes a cheatsheet, a review list of missed questions and a timed mock exam. Like a course site or study guide with a sidebar of modules.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">&#9776;</button>
+  <a href="#/" class="brand">K8s <span>Network Trainer</span></a>
+  <nav class="topnav">
+    <a href="#/cheatsheet">Cheatsheet</a>
+    <a href="#/mock">Mock exam</a>
+    <a href="#/review">Review misses</a>
+    <button id="themeBtn" class="theme-btn" aria-label="Toggle dark mode">&#9680;</button>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main id="main" class="main"></main>
+</div>
+<script src="app.js"></script>
+<script src="content/m0-start.js"></script>
+<script src="content/m1-core.js"></script>
+<script src="content/m2-linuxnet.js"></script>
+<script src="content/m3-podnet.js"></script>
+<script src="content/m4-services.js"></script>
+<script src="content/m5-cni.js"></script>
+<script src="content/m6-cilium.js"></script>
+<script src="content/m7-policy.js"></script>
+<script src="content/m8-ingress.js"></script>
+<script src="content/m9-troubleshoot.js"></script>
+<script src="content/m10-cumulative.js"></script>
+<script>K8S.start();</script>
+</body>
+</html>
