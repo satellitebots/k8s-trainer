@@ -50,6 +50,6 @@ labs/lab.d/<id>.sh               one file per lab: tasks(), setup(), check(), re
 
 ## Status
 
-- Days 1-4 (terminal, architecture, lifecycle/etcd, RBAC): full missions with live labs
-- Days 8, 9, 11: built from the reference library
-- Days 5-7, 10, 12-14 and the gov/STIG side quest: study briefs for now, full missions and the mock-exam grader next
+- Days 1-7: full missions (learn, simulator, live lab, quiz)
+- Days 8, 9, 11: built from the reference library, each with a live lab (Services/DNS, NetworkPolicy, broken-app incident)
+- Days 10, 12-14 and the gov/STIG side quest: study briefs for now; full missions and the two mock-exam graders next

@@ -55,6 +55,10 @@ t() {
   local d="$1"; shift
   if "$@" >/dev/null 2>&1; then echo "  ${G}PASS${N} $d"; PASS=$((PASS+1)); else echo "  ${R}FAIL${N} $d"; FAIL=$((FAIL+1)); fi
 }
+skip() { echo "  ${Y}SKIP${N} $*"; }
+# run a command inside a lab pod; quiet; returns its exit code
+in_pod() { local ns="$1" pod="$2"; shift 2; k -n "$ns" exec "$pod" -- "$@" >/dev/null 2>&1; }
+wait_ready() { k -n "$1" wait --for=condition=Ready pod -l "$2" --timeout="${3:-120s}" >/dev/null 2>&1; }
 # eq "description" "expected" "actual"
 eq() {
   if [[ "$2" == "$3" ]]; then echo "  ${G}PASS${N} $1"; PASS=$((PASS+1));

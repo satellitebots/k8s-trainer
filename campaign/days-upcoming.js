@@ -4,89 +4,6 @@
   const brief = (id, title, domain, blurb, html) => ({ id, title, tag: "core", domain, blurb, brief: true, learn: '<div class="note"><b>Study brief</b>The full mission (simulator, live lab, quiz) for this section ships in the next build. Use this brief and the linked docs today.</div>' + html });
 
   K8S.add({
-    id: "d5", kind: "day", short: "Workloads", title: "Day 5 · Workloads: deployments, config, autoscaling",
-    blurb: "Rolling updates and rollbacks, ConfigMaps and Secrets in env and volumes, HPA, and the self-healing primitives.",
-    objectives: ["Roll out, pause, undo and check history of a Deployment", "Inject ConfigMaps and Secrets as env vars and files", "Create an HPA and explain why it shows &lt;unknown&gt;", "Pick the right controller: Deployment, StatefulSet, DaemonSet, Job"],
-    sections: [
-      { ref: "core/workloads", tag: "core", domain: "work", title: "5.1 Workloads, labels and selectors" },
-      brief("rollout", "5.2 Rolling updates and rollbacks", "work", "set image, rollout status/history/undo, maxSurge and maxUnavailable.", `
-<pre><code>k set image deploy/api nginx=nginx:1.28 --record=false
-k rollout status deploy/api
-k rollout history deploy/api
-k rollout undo deploy/api --to-revision=2
-k rollout pause deploy/api; k rollout resume deploy/api
-k annotate deploy/api kubernetes.io/change-cause="bump to 1.28"</code></pre>
-<p><code>strategy.rollingUpdate.maxSurge</code> / <code>maxUnavailable</code> control the pace. <code>Recreate</code> kills everything first. Docs: "Deployments".</p>`),
-      brief("config", "5.3 ConfigMaps and Secrets", "work", "envFrom, valueFrom, volume mounts, and how updates propagate.", `
-<pre><code>k create cm app --from-literal=MODE=prod --from-file=app.properties
-k create secret generic db --from-literal=user=app --from-literal=pw=s3cret
-# in the pod spec:
-envFrom: [{ configMapRef: { name: app } }]
-env: [{ name: DB_PW, valueFrom: { secretKeyRef: { name: db, key: pw } } }]
-volumes: [{ name: cfg, configMap: { name: app } }]   # files update in place (not with subPath)</code></pre>
-<p>Env vars don't update in a running pod; mounted files do (after a minute or so). Secrets are base64, not encrypted, unless encryption at rest is configured.</p>`),
-      brief("hpa", "5.4 Autoscaling and self-healing", "work", "HPA, metrics-server, requests, and probes.", `
-<pre><code>k autoscale deploy api --min=2 --max=10 --cpu-percent=70
-k get hpa          # TARGETS &lt;unknown&gt; = no metrics-server or no CPU requests set
-k top pods</code></pre>
-<p>HPA needs metrics-server (RKE2 ships it) and <b>CPU requests</b> on the containers. Self-healing primitives: ReplicaSets replace pods, liveness probes restart containers, readiness gates traffic, startupProbe protects slow starters.</p>`)
-    ]
-  });
-
-  K8S.add({
-    id: "d6", kind: "day", short: "Scheduling", title: "Day 6 · Scheduling and pod admission",
-    blurb: "Requests and limits, LimitRange and ResourceQuota, nodeSelector, affinity, taints and tolerations, PriorityClasses, DaemonSets.",
-    objectives: ["Explain why a pod is Pending from the scheduler's event", "Place pods with nodeSelector, node affinity and pod anti-affinity", "Keep pods off nodes with taints and let some back with tolerations", "Cap a namespace with ResourceQuota and default limits with LimitRange"],
-    sections: [
-      brief("resources", "6.1 Requests, limits, quotas", "work", "QoS classes, OOMKilled, LimitRange defaults, ResourceQuota.", `
-<pre><code>k set resources deploy/api --requests=cpu=100m,memory=128Mi --limits=memory=256Mi
-k create quota team --hard=pods=20,requests.cpu=4,limits.memory=8Gi -n dev
-k describe quota -n dev</code></pre>
-<p>QoS: Guaranteed (requests = limits on every container), Burstable, BestEffort. Memory over limit = OOMKilled; CPU over limit = throttled. With a quota on CPU/memory, pods without requests are rejected (use a LimitRange for defaults).</p>`),
-      brief("placement", "6.2 nodeSelector, affinity, taints, tolerations", "work", "Every way to attract or repel pods.", `
-<pre><code>k label node node01 disk=ssd
-k taint node node01 dedicated=gpu:NoSchedule
-k taint node node01 dedicated=gpu:NoSchedule-     # remove
-# pod spec
-nodeSelector: { disk: ssd }
-tolerations: [{ key: dedicated, operator: Equal, value: gpu, effect: NoSchedule }]
-affinity:
-  nodeAffinity: { requiredDuringSchedulingIgnoredDuringExecution: { nodeSelectorTerms: [{ matchExpressions: [{ key: disk, operator: In, values: [ssd] }] }] } }
-  podAntiAffinity: { requiredDuringSchedulingIgnoredDuringExecution: [{ labelSelector: { matchLabels: { app: api } }, topologyKey: kubernetes.io/hostname }] }</code></pre>
-<p>A toleration <i>allows</i> a pod onto a tainted node but doesn't <i>send</i> it there; combine with affinity for dedicated nodes. Control plane nodes carry <code>node-role.kubernetes.io/control-plane:NoSchedule</code>.</p>`),
-      brief("priority", "6.3 DaemonSets, static pods, PriorityClass, manual scheduling", "work", "The other ways pods land on nodes.", `
-<p>Set <code>spec.nodeName</code> to bypass the scheduler entirely. A PriorityClass lets important pods preempt (evict) lower ones when the cluster is full. DaemonSets run one pod per matching node and tolerate node taints listed in their spec.</p>
-<pre><code>k create priorityclass high --value=100000 --description="critical apps"
-k get pods -o wide --field-selector spec.nodeName=node01</code></pre>`)
-    ]
-  });
-
-  K8S.add({
-    id: "d7", kind: "day", short: "Storage", title: "Day 7 · Storage",
-    blurb: "PV, PVC, StorageClass, access modes, reclaim policies, dynamic provisioning and volume expansion.",
-    objectives: ["Create a PV and PVC by hand and bind them", "Use a StorageClass for dynamic provisioning", "Explain RWO/ROX/RWX/RWOP and Retain vs Delete", "Mount a PVC into a pod and expand it"],
-    sections: [
-      brief("pvpvc", "7.1 PersistentVolumes and claims", "store", "Static provisioning, binding rules, access modes and reclaim policies.", `
-<pre><code>apiVersion: v1
-kind: PersistentVolume
-metadata: { name: pv1 }
-spec: { capacity: { storage: 1Gi }, accessModes: [ReadWriteOnce], persistentVolumeReclaimPolicy: Retain,
-        storageClassName: manual, hostPath: { path: /mnt/data } }
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata: { name: pvc1 }
-spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 500Mi } }, storageClassName: manual }</code></pre>
-<p>A PVC binds to a PV with matching storageClassName, access mode and enough capacity. Pending PVC = no match (check <code>k describe pvc</code>). Retain keeps the PV (status Released) after the claim is deleted; it won't rebind until you clear <code>spec.claimRef</code>.</p>`),
-      brief("sc", "7.2 StorageClasses and dynamic provisioning", "store", "Default class, volumeBindingMode, allowVolumeExpansion.", `
-<pre><code>k get sc                                    # (default) marks the default class
-k patch sc local-path -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
-k patch pvc data -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}'   # needs allowVolumeExpansion</code></pre>
-<p><code>volumeBindingMode: WaitForFirstConsumer</code> delays provisioning until a pod is scheduled, so the volume lands in the right zone or node. RKE2 has no default StorageClass; install local-path-provisioner or Longhorn for labs.</p>`)
-    ]
-  });
-
-  K8S.add({
     id: "d8", kind: "day", short: "Networking I", title: "Day 8 · Networking I: pods, Services, DNS, CNI",
     blurb: "The pod network model, CNI, Service types and endpoints, kube-proxy vs Cilium, and CoreDNS. Mostly from the deep-dive library.",
     sections: [
@@ -95,7 +12,20 @@ k patch pvc data -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}'   # 
       { ref: "services/types", tag: "core", domain: "net", title: "8.3 Service types and EndpointSlices" },
       { ref: "services/kubeproxy", tag: "core", domain: "net", title: "8.4 kube-proxy and traffic policy" },
       { ref: "services/dns", tag: "core", domain: "net", title: "8.5 CoreDNS" },
-      { ref: "cilium/kpr", tag: "optional", domain: "net", title: "8.6 Cilium kube-proxy replacement" }
+      { ref: "cilium/kpr", tag: "optional", domain: "net", title: "8.6 Cilium kube-proxy replacement" },
+      { id: "live8", title: "8.7 Live: Services and DNS on your cluster", tag: "core", domain: "net",
+        blurb: "ClusterIP, NodePort with Local traffic policy, headless, and DNS lookups from a pod.",
+        learn: "<p>Everything from 8.3 to 8.5 on your own cluster. The grader checks the Services exist with the right settings, that they actually route, and that your DNS answers match the cluster.</p><pre><code>k -n cka-d8 expose deploy backend --port=80\nk -n cka-d8 expose deploy backend --name=backend-np --type=NodePort --port=80 $do  # add nodePort + externalTrafficPolicy\nk -n cka-d8 exec toolbox -- nslookup backend.cka-d8.svc.cluster.local</code></pre>",
+        live: { id: "day8-svc", scope: "ns", timebox: 15,
+          tasks: [
+            "Deployment <code>backend</code> (3 replicas, port 80) and a <code>toolbox</code> pod exist in <code>cka-d8</code>.",
+            "ClusterIP Service <code>backend</code> on port 80.",
+            "NodePort Service <code>backend-np</code>: port 80, targetPort 80, nodePort 30880, externalTrafficPolicy Local.",
+            "Headless Service <code>backend-hl</code> (clusterIP None) on port 80.",
+            "From toolbox, resolve <code>backend.cka-d8.svc.cluster.local</code>; write the IP to <code>~/cka-answers/d8-ip.txt</code>.",
+            "Write the cluster DNS Service IP to <code>~/cka-answers/d8-dns.txt</code> and the number of A records for <code>backend-hl.cka-d8</code> to <code>~/cka-answers/d8-hl.txt</code>."
+          ],
+          rke2: "On RKE2 the DNS Service is <code>rke2-coredns-rke2-coredns</code> in kube-system (label <code>k8s-app=kube-dns</code>). On kubeadm it's <code>kube-dns</code>." } }
     ]
   });
 
@@ -106,7 +36,18 @@ k patch pvc data -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}'   # 
       { ref: "policy/netpol", tag: "core", domain: "net", title: "9.1 NetworkPolicy" },
       { ref: "edge/ingress", tag: "core", domain: "net", title: "9.2 Ingress and Gateway API" },
       { ref: "policy/cnp", tag: "optional", domain: "net", title: "9.3 CiliumNetworkPolicy (L7, FQDN)" },
-      { ref: "edge/egress", tag: "optional", domain: "net", title: "9.4 Egress and egress gateways" }
+      { ref: "edge/egress", tag: "optional", domain: "net", title: "9.4 Egress and egress gateways" },
+      { id: "live9", title: "9.5 Live: lock down a three-tier app", tag: "hard", domain: "net",
+        blurb: "Default deny, DNS, and a frontend to api to db allow chain, graded by real connection attempts.",
+        learn: "<p>The grader opens real connections between pods (wget with a 3-second timeout) and checks each one is allowed or blocked as required. Cilium enforces standard NetworkPolicy, so this is exactly the exam skill.</p><div class=\"tip\"><b>Order of work</b>Write the default deny first, confirm everything breaks (including DNS), then add allows one arrow at a time and test each with <code>k exec</code>.</div>",
+        live: { id: "day9-netpol", scope: "ns", timebox: 20,
+          tasks: [
+            "Namespace <code>cka-d9</code> has pods frontend, api and db (api and db serve HTTP on port 80, with Services). <code>cka-d9-other</code> has pod intruder.",
+            "Default-deny all ingress and egress for every pod in cka-d9.",
+            "Allow DNS (UDP and TCP 53) egress to kube-system.",
+            "Allow frontend to api on TCP 80, and api to db on TCP 80. Nothing else.",
+            "Result: frontend reaches api but not db; api reaches db; db can't reach api; intruder can't reach api; frontend can't reach the internet."
+          ] } }
     ]
   });
 
@@ -146,7 +87,20 @@ k api-resources --api-group=cilium.io</code></pre>
     sections: [
       { ref: "debug/method", tag: "core", domain: "trouble", title: "11.1 The method: read the error, walk the layers" },
       { ref: "debug/tools", tag: "core", domain: "trouble", title: "11.2 Node-level tools" },
-      { ref: "debug/drills", tag: "core", domain: "trouble", title: "11.3 Incident drill: the Service that times out" }
+      { ref: "debug/drills", tag: "core", domain: "trouble", title: "11.3 Incident drill: the Service that times out" },
+      { id: "live11", title: "11.4 Live: five things broken at once", tag: "hard", domain: "trouble",
+        blurb: "A namespace with a wrong selector, a bad image, a missing ConfigMap, a wrong probe port, a wrong targetPort, and a crash-looping pod.",
+        learn: "<p>A realistic incident on your own cluster. Don't read the setup script first. Use the method from 11.1: get pods, describe, events, endpoints, logs.</p><pre><code>k -n cka-d11 get all\nk -n cka-d11 get events --sort-by=.lastTimestamp | tail -20\nk -n cka-d11 get endpointslices\nk -n cka-d11 logs crasher --previous</code></pre>",
+        live: { id: "day11-broken", scope: "ns", timebox: 25,
+          tasks: [
+            "Service <code>web</code> has no endpoints. Make it route to the web pods.",
+            "Deployment <code>api</code> never becomes ready. Get both replicas running.",
+            "Pod <code>cfg-app</code> is stuck. It expects ConfigMap <code>app-settings</code> with MODE=prod.",
+            "Deployment <code>worker</code> is Running with 0 pods Ready. Fix it.",
+            "<code>wget -qO- http://api.cka-d11</code> from toolbox must return the nginx page.",
+            "Pod <code>crasher</code> keeps restarting. Write the exact error line it prints to <code>~/cka-answers/d11-crash.txt</code>.",
+            "Don't delete the Deployments or Services. Recreating a bare pod is fine."
+          ] } }
     ]
   });
 
