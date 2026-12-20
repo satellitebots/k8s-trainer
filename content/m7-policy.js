@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "policy", num: 7, short: "Network policy", title: "NetworkPolicy and Cilium policy",
   blurb: "Kubernetes NetworkPolicy semantics and the selector gotchas, default deny, DNS exceptions, then CiliumNetworkPolicy: entities, FQDN rules and L7 HTTP policy.",
   sections: [

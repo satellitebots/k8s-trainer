@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "edge", num: 8, short: "Ingress, LB & egress", title: "Ingress, Gateway API, load balancers and egress",
   blurb: "Getting traffic into the cluster (Ingress, Gateway API, LoadBalancer IPs on bare metal with L2 announcements or BGP) and controlling how it leaves (masquerade, egress gateway).",
   sections: [

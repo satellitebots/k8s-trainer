@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "podnet", num: 3, short: "Pod network & CNI", title: "The pod network model and CNI",
   blurb: "The three rules of Kubernetes networking, how a packet crosses nodes, the CNI spec (ADD/DEL, conflists, chaining) and IP address management.",
   sections: [

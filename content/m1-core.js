@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "core", num: 1, short: "Core concepts", title: "Kubernetes core concepts",
   blurb: "The control plane, the node agents, and what really happens between kubectl apply and a running pod. Workloads, labels and selectors, and kubectl fluency.",
   sections: [

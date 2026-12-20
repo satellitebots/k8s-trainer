@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "cilium", num: 6, short: "Cilium & eBPF", title: "Cilium and eBPF deep dive",
   blurb: "eBPF hooks and maps, Cilium's agent and datapath, identities, kube-proxy replacement, routing modes and the performance features (host routing, BIG TCP, netkit), and Hubble.",
   intro: `<p class="lede">Cilium replaces most of what modules 2 to 4 built out of iptables and routing tables with eBPF programs and maps. Same packet journey, different machinery. This is the module to go slow on.</p>`,

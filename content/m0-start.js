@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "start", num: 0, short: "Start here", title: "Start here", noMock: true,
   blurb: "How the trainer works, the mental model for the whole course, and how to build a real lab cluster with Cilium on your own machine.",
   sections: [

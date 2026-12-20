@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "cni", num: 5, short: "CNI plugins", title: "CNI plugins compared",
   blurb: "Flannel, Calico, Cilium and the cloud CNIs side by side. Calico's BGP model, and Multus for pods that need more than one interface.",
   sections: [

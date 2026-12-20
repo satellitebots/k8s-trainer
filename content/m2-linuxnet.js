@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "linuxnet", num: 2, short: "Linux networking", title: "Linux networking foundations",
   blurb: "Network namespaces, veth pairs, bridges, routing, ARP, netfilter/iptables, conntrack and VXLAN. Every CNI plugin is built out of these parts.",
   intro: `<p class="lede">Kubernetes doesn't have its own network stack. Every CNI plugin, kube-proxy and even Cilium's eBPF datapath is built on top of plain Linux primitives. If you can build a pod network by hand with <code>ip</code> commands, you can debug any CNI.</p>`,

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# CKA Campaign live-lab runner.
+#   ./labs/cka list
+#   ./labs/cka <lab-id> setup|check|reset|info
+# Runs against whatever cluster your kubeconfig points at. On an RKE2 server node with no
+# KUBECONFIG set, it falls back to /etc/rancher/rke2/rke2.yaml and RKE2's bundled kubectl.
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/lib.sh"
+
+if [[ $# -lt 1 || "$1" == "list" || "$1" == "-h" || "$1" == "--help" ]]; then
+  echo "Labs:"
+  for f in "$HERE"/lab.d/*.sh; do
+    id="$(basename "$f" .sh)"
+    desc="$(grep -m1 '^# desc:' "$f" | sed 's/^# desc: //')"
+    scope="$(grep -m1 '^# scope:' "$f" | sed 's/^# scope: //')"
+    printf "  %-22s %-8s %s\n" "$id" "[$scope]" "$desc"
+  done
+  echo
+  echo "Usage: $0 <lab-id> setup|check|reset|info"
+  exit 0
+fi
+
+LAB="$1"; ACTION="${2:-info}"
+FILE="$HERE/lab.d/$LAB.sh"
+[[ -f "$FILE" ]] || die "no such lab: $LAB (try: $0 list)"
+LAB_ID="$LAB"
+source "$FILE"
+
+case "$ACTION" in
+  setup) preflight; info_banner; setup; mark_setup ;;
+  check) preflight; check; finish ;;
+  reset) preflight; reset; clear_state; echo "reset done" ;;
+  info)  info_banner ;;
+  *) die "unknown action: $ACTION (setup|check|reset|info)" ;;
+esac

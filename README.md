@@ -1,59 +1,55 @@
-# K8s Network Trainer
+# CKA Campaign
 
-A self-study trainer for Kubernetes with most of the weight on networking: Linux plumbing, the pod network model, Services and DNS, CNI plugins, Cilium/eBPF, NetworkPolicy, ingress/egress and troubleshooting.
+A gamified 14-day study plan for the Certified Kubernetes Administrator exam, built around RKE2 and Cilium because that's what I run. Every day is a mission:
 
-Each section has three parts:
+- **Learn**: the concept, with diagrams and step-through packet walks
+- **Simulator**: a browser terminal that checks real commands step by step
+- **Live lab**: an exam-style task on a real cluster, graded by a script in `labs/`
+- **Quiz**: multiple choice with explanations
 
-- **Learn**: explanation with diagrams. Diagrams with a "Start walk" button step through a packet's path and highlight each hop.
-- **Terminal**: a simulated shell that checks real commands step by step (`hint`, `answer`, `clear` work inside it).
-- **Quiz**: multiple choice with an explanation for every answer.
+Progress, XP, ranks, streaks and badges are kept in the browser. Live labs pay out the most XP: the grader prints a completion code when every check passes, and you enter it in the page.
 
-There's also a cheatsheet, a review list of every question you've missed, and a 30-question timed mock exam. Progress is stored in the browser (localStorage).
+Sections are tagged **core** (on the exam), **hard** (on the exam, and where people lose points) or **optional** (useful, not tested). The dashboard shows readiness per CKA domain, weighted by the official exam weights.
 
-## Run it
+The exam uses kubeadm. My clusters use RKE2. Every section that touches the node shows both: the kubeadm way for the exam, and the RKE2 paths and commands for practice.
 
-No build step. Open `index.html` in a browser, or serve the folder:
+## Run the trainer
+
+No build step. Open `index.html`, or serve the folder:
 
 ```
 python3 -m http.server 8000
 ```
 
+## Run the live labs
+
+Copy `labs/` to a machine that can reach your cluster (or onto an RKE2 server node for node-scoped labs).
+
+```
+./labs/cka list                 # all labs and their scope
+./labs/cka day1-speed setup     # create the scenario
+./labs/cka day1-speed check     # grade it; prints a completion code when all checks pass
+./labs/cka day1-speed reset     # clean up
+```
+
+- **ns** labs only create namespaces starting with `cka-` (labeled `cka-trainer=true`) and are safe on a shared cluster.
+- **node** labs must run as root on the node. Some (drain, etcd restore) are disruptive and say so before they start.
+- Lab namespaces get Pod Security `baseline` so plain images run on RKE2 clusters using `profile: cis`. Set `CKA_PSA=restricted` to practice writing compliant specs.
+- Environment overrides: `CKA_IMG` (default `nginx:1.27`, point it at a private registry if air-gapped), `CKA_NODE` (target node for node labs), `CKA_ANS` (answers dir, default `~/cka-answers`), `CKA_YES=1` (skip confirmations).
+- With no `KUBECONFIG` set on an RKE2 server, the runner uses `/etc/rancher/rke2/rke2.yaml` and RKE2's bundled kubectl.
+
 ## Layout
 
 ```
-index.html        shell and script includes
-styles.css        light/dark theme, diagram styles
-app.js            router, quiz engine, terminal simulator, packet walks, progress
-content/          one file per module, each calls K8S.add({...})
+index.html, styles.css, app.js   the trainer (router, XP engine, simulator, quiz, live-lab code check)
+campaign/                        the 14 days and side quests
+content/                         deep-dive reference library (networking, Cilium, troubleshooting); days pull sections from here
+labs/cka, labs/lib.sh            live-lab runner and grading helpers
+labs/lab.d/<id>.sh               one file per lab: tasks(), setup(), check(), reset()
 ```
 
-## Modules
+## Status
 
-0. Start here (and building a kind + Cilium lab)
-1. Core concepts
-2. Linux networking: namespaces, veth, bridges, netfilter/conntrack, VXLAN and MTU
-3. The pod network model and the CNI spec
-4. Services, kube-proxy and DNS
-5. CNI plugins compared (Flannel, Calico, Cilium, Multus)
-6. Cilium and eBPF: datapath, identities, kube-proxy replacement, performance features, Hubble
-7. NetworkPolicy and CiliumNetworkPolicy
-8. Ingress, Gateway API, load balancers and egress
-9. Troubleshooting
-10. Cumulative review
-
-## Adding content
-
-A section looks like this:
-
-```js
-{
-  id: "netns", title: "2.1 ...", blurb: "...",
-  learn: `<p>HTML, with optional <div class="walk" data-steps='[{"hl":["id"],"t":"caption"}]'><svg>...data-id="id"...</svg></div></p>`,
-  lab: { intro: "...", prompt: "root@node1:~#", steps: [
-    { task: "...", answer: "exact command", accept: ["regex", "..."], hint: "...", output: "...", note: "..." }
-  ]},
-  quiz: [ { q: "...", o: ["a", "b", "c"], a: 1, why: "..." } ]
-}
-```
-
-Accept patterns are anchored and case-insensitive; whitespace is collapsed before matching.
+- Days 1-4 (terminal, architecture, lifecycle/etcd, RBAC): full missions with live labs
+- Days 8, 9, 11: built from the reference library
+- Days 5-7, 10, 12-14 and the gov/STIG side quest: study briefs for now, full missions and the mock-exam grader next

@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "debug", num: 9, short: "Troubleshooting", title: "Troubleshooting Kubernetes networking",
   blurb: "A layer-by-layer method, what each error actually tells you, node-level tools (nsenter, tcpdump, cilium-dbg monitor), and two incident drills.",
   sections: [

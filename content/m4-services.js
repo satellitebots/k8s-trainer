@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "services", num: 4, short: "Services & DNS", title: "Services, kube-proxy and DNS",
   blurb: "ClusterIP, NodePort, LoadBalancer and headless Services, EndpointSlices, how kube-proxy implements them in iptables/IPVS, traffic policies, and cluster DNS.",
   sections: [

@@ -1,4 +1,4 @@
-K8S.add({
+K8S.lib({
   id: "review", num: 10, short: "Cumulative review", title: "Cumulative review",
   blurb: "Mixed scenario questions that cross modules, a command speed drill, and then the timed mock exam.",
   sections: [
