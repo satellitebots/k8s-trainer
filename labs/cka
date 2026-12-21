@@ -29,7 +29,7 @@ source "$FILE"
 
 case "$ACTION" in
   setup) preflight; info_banner; setup; mark_setup ;;
-  check) preflight; check; finish ;;
+  check) preflight; check; if [[ "${MOCK:-}" == 1 ]]; then mock_finish; else finish; fi ;;
   reset) preflight; reset; clear_state; echo "reset done" ;;
   info)  info_banner ;;
   *) die "unknown action: $ACTION (setup|check|reset|info)" ;;

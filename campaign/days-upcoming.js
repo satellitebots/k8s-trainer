@@ -1,5 +1,4 @@
-/* Days 5-14 and side quests. Sections marked "brief" are study briefs that get expanded into full
-   missions (simulator + live lab + quiz) in the next build. Library refs are already complete. */
+/* Days 8, 9, 11 (built from the reference library plus a live lab each) and the deep-dive side quest. */
 (function () {
   const brief = (id, title, domain, blurb, html) => ({ id, title, tag: "core", domain, blurb, brief: true, learn: '<div class="note"><b>Study brief</b>The full mission (simulator, live lab, quiz) for this section ships in the next build. Use this brief and the linked docs today.</div>' + html });
 
@@ -52,36 +51,6 @@
   });
 
   K8S.add({
-    id: "d10", kind: "day", short: "Helm, Kustomize, CRDs", title: "Day 10 · Helm, Kustomize, CRDs and operators",
-    blurb: "Install cluster components with Helm and Kustomize, and work with custom resources.",
-    sections: [
-      brief("helm", "10.1 Helm", "arch", "repo, install, upgrade, values, rollback, template.", `
-<pre><code>helm repo add cilium https://helm.cilium.io && helm repo update
-helm search repo cilium --versions | head
-helm install argocd argo/argo-cd -n argocd --create-namespace --set server.service.type=NodePort
-helm upgrade argocd argo/argo-cd -n argocd -f values.yaml
-helm list -A; helm history argocd -n argocd; helm rollback argocd 1 -n argocd
-helm show values argo/argo-cd &gt; v.yaml; helm template x argo/argo-cd -f v.yaml | less</code></pre>
-<p>RKE2 bundles charts as <code>HelmChart</code> CRs and overrides them with <code>HelmChartConfig</code> in kube-system.</p>`),
-      brief("kustomize", "10.2 Kustomize", "arch", "Bases, overlays, patches, kubectl apply -k.", `
-<pre><code># overlays/prod/kustomization.yaml
-resources: [../../base]
-namespace: prod
-images: [{ name: nginx, newTag: "1.28" }]
-patches: [{ path: replicas.yaml }]
-# apply
-k kustomize overlays/prod | less
-k apply -k overlays/prod</code></pre>`),
-      brief("crd", "10.3 CRDs and operators", "arch", "What a CRD is, listing and inspecting custom resources, how operators reconcile.", `
-<pre><code>k get crd | grep cilium
-k explain ciliumnetworkpolicies.spec --recursive | head -40
-k get ciliumnodes
-k api-resources --api-group=cilium.io</code></pre>
-<p>A CRD adds a new resource type to the API. An operator is a controller that watches those resources and reconciles real state to match (cert-manager, Cilium operator, Prometheus operator). Exam tasks: install a CRD or operator from a manifest or chart, then create or query custom resources.</p>`)
-    ]
-  });
-
-  K8S.add({
     id: "d11", kind: "day", short: "Troubleshooting I", title: "Day 11 · Troubleshooting I: apps, Services, networking",
     blurb: "30% of the exam. The method, the node tools, and an incident drill.",
     sections: [
@@ -104,68 +73,7 @@ k api-resources --api-group=cilium.io</code></pre>
     ]
   });
 
-  K8S.add({
-    id: "d12", kind: "day", short: "Troubleshooting II", title: "Day 12 · Troubleshooting II: nodes, kubelet, control plane",
-    blurb: "NotReady nodes, a broken kubelet, a broken control plane manifest, expired certs, logs and metrics.",
-    sections: [
-      brief("nodes", "12.1 Broken nodes and kubelets", "trouble", "NotReady, kubelet down, wrong config, runtime down.", `
-<pre><code>k describe node node01 | sed -n '/Conditions/,/Addresses/p'
-ssh node01
-  systemctl status kubelet          # rke2: systemctl status rke2-agent
-  journalctl -u kubelet -n 50 --no-pager
-  cat /var/lib/kubelet/config.yaml   # wrong staticPodPath, wrong CA path, typos
-  systemctl status containerd; crictl ps</code></pre>
-<p>Common exam breakages: kubelet stopped or disabled, wrong binary path in the systemd drop-in, bad kubeconfig or CA path, the runtime down.</p>`),
-      brief("cp", "12.2 Broken control plane", "trouble", "API server, scheduler, controller-manager static pods.", `
-<pre><code>crictl ps -a | grep -E 'apiserver|scheduler|controller|etcd'
-crictl logs &lt;id&gt;
-ls -l /etc/kubernetes/manifests; vim /etc/kubernetes/manifests/kube-scheduler.yaml
-k -n kube-system get pods; k get events -A --sort-by=.lastTimestamp | tail</code></pre>
-<p>Scheduler down = new pods Pending with no events. Controller-manager down = deployments don't create pods, endpoints don't update.</p>`),
-      brief("monitor", "12.3 Logs, events and resource usage", "trouble", "logs -p, events, top, container output streams.", `
-<pre><code>k logs pod -c container --previous --tail=50
-k logs -l app=api --all-containers --prefix
-k get events -n dev --field-selector type=Warning
-k top nodes; k top pods -A --sort-by=cpu | head</code></pre>`)
-    ]
-  });
-
-  K8S.add({
-    id: "d13", kind: "day", short: "Mock exam 1", boss: true, title: "Day 13 · Boss fight: mock exam 1",
-    blurb: "A timed, graded mock exam on your own cluster, plus the knowledge boss. Review every miss.",
-    sections: [
-      brief("mock1", "13.1 Mock exam 1", "trouble", "15 graded tasks, 2 hours, on your cluster.", `
-<p>The mock exam grader (<code>./labs/cka mock1 setup</code>) ships in the next build. Today, until then: take the <a href="#/mock">knowledge boss</a>, and use one of your two killer.sh sessions (they last 36 hours, so you can repeat tasks).</p>`)
-    ]
-  });
-
-  K8S.add({
-    id: "d14", kind: "day", short: "Mock 2 & exam day", boss: true, title: "Day 14 · Boss fight: mock exam 2 and exam-day checklist",
-    blurb: "Second mock with different tasks, then the exam-day routine.",
-    sections: [
-      brief("mock2", "14.1 Mock exam 2 and exam-day checklist", "trouble", "Final mock and the routine for exam day.", `
-<ul><li>Room cleared, ID ready, system check done the day before.</li>
-<li>First minute: aliases, <code>export do</code>, vimrc.</li>
-<li>Two passes. Flag anything over 7 minutes.</li>
-<li>Switch context on every task. Exit SSH sessions.</li>
-<li>Last 10 minutes: revisit flagged tasks for partial credit.</li></ul>`)
-    ]
-  });
-
   // ---------- side quests ----------
-  K8S.add({
-    id: "gov", kind: "side", short: "Gov & hardening", title: "Side quest · Government Kubernetes: STIG, FIPS, air-gap",
-    blurb: "RKE2 CIS profile, the DISA STIGs, FIPS 140, air-gapped installs, Iron Bank images, and producing evidence for an assessor. Not on the CKA; very much on govcon work.",
-    sections: [
-      { id: "stig", title: "G.1 RKE2 hardening and the STIG", tag: "optional", brief: true, blurb: "What profile: cis does, what it leaves to you, and how the STIG maps onto it.", learn: `
-<div class="note"><b>Study brief</b>Full side quest with live labs ships in a later build.</div>
-<ul><li><code>profile: cis</code> in RKE2's config enforces PSA restricted, applies network policies to system namespaces, and checks host settings. You still create the etcd user and install the CIS sysctl file.</li>
-<li>The DISA <b>Rancher Government Solutions RKE2 STIG</b> and the generic <b>Kubernetes STIG</b> are on public.cyber.mil. Run them with a SCAP or checklist tool and keep the results as evidence.</li>
-<li>FIPS: RKE2 is built with FIPS-validated BoringCrypto. The host OS must also run in FIPS mode (<code>fips-mode-setup --enable</code> on RHEL).</li>
-<li>Air-gap: the RKE2 image tarballs plus a private registry (<code>registries.yaml</code>). Pull images from Iron Bank where required.</li></ul>` }
-    ]
-  });
-
   K8S.add({
     id: "deep", kind: "side", short: "Cilium & Linux deep dive", title: "Side quest · Cilium, eBPF and Linux networking deep dive",
     blurb: "Beyond the exam: the eBPF datapath, identities, performance features and Hubble, plus the Linux plumbing under every CNI.",

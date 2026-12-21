@@ -73,6 +73,21 @@ file_eq() {
 }
 jp() { k "$@" 2>/dev/null; }   # jsonpath helper, quiet
 
+# weighted tasks for mock exams: w <weight> "desc" command...
+SCORE=0; TOTAL=0
+w() {
+  local wt="$1" d="$2"; shift 2; TOTAL=$((TOTAL+wt))
+  if "$@" >/dev/null 2>&1; then echo "  ${G}PASS${N} [${wt} pts] $d"; SCORE=$((SCORE+wt)); PASS=$((PASS+1));
+  else echo "  ${R}FAIL${N} [${wt} pts] $d"; FAIL=$((FAIL+1)); fi
+}
+mock_finish() {
+  local pct=$(( TOTAL>0 ? SCORE*100/TOTAL : 0 ))
+  echo; echo "${B}Score: $SCORE / $TOTAL  ($pct%)${N}   pass mark 66%"
+  local st; st="$(setup_time)"; [[ "$st" -gt 0 ]] && echo "elapsed: $(( ($(date +%s)-st)/60 )) min (exam budget 120)"
+  if [[ $pct -ge 66 ]]; then echo "${G}${B}PASS.${N} completion code: ${B}$(code_for "$LAB_ID")${N}"; exit 0
+  else echo "${R}Below the pass mark.${N} Review the FAILs, then run check again."; exit 1; fi
+}
+
 code_for() { printf 'cka-trainer:%s' "$1" | sha256sum | cut -c1-8; }
 finish() {
   echo

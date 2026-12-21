@@ -99,7 +99,8 @@
     { id: "streak3", name: "On a Roll", desc: "3-day streak", test: () => streak() >= 3 },
     { id: "streak7", name: "Battle Rhythm", desc: "7-day streak", test: () => streak() >= 7 },
     { id: "quiz50", name: "Fifty Correct", desc: "50 quiz questions answered right", test: () => Object.keys(S.xp).filter((k) => k.startsWith("q:")).length >= 50 },
-    { id: "boss", name: "Boss Down", desc: "Score 66%+ on a mock exam", test: () => !!S.xp["boss:pass"] },
+    { id: "boss", name: "Boss Down", desc: "Pass the knowledge boss or a mock exam", test: () => !!(S.xp["boss:pass"] || S.live["mock1"] || S.live["mock2"]) },
+    { id: "mocks", name: "Exam Ready", desc: "Pass both mock exams on your cluster", test: () => !!(S.live["mock1"] && S.live["mock2"]) },
     { id: "ready", name: "CKA Ready", desc: "Reach 80% exam readiness", test: () => domainReadiness().overall >= 80 }
   ];
   function checkBadges() { BADGES.forEach((b) => { if (!S.badges[b.id] && b.test()) { S.badges[b.id] = today(); save(); toast("Badge unlocked: " + b.name, true); } }); }
@@ -369,7 +370,7 @@
       "<h3>2. Your tasks</h3><ol class=\"tasks\">" + L.tasks.map((t) => "<li>" + t + "</li>").join("") + "</ol>" +
       (L.timebox ? '<p class="muted">Timebox: <b>' + L.timebox + " minutes</b>. That's roughly exam pace.</p>" : "") +
       '<h3>3. Grade it</h3><pre><code>./labs/cka ' + esc(L.id) + " check</code></pre>" +
-      '<p>When every check passes, the grader prints a completion code. Enter it here:</p><div class="row"><input id="code" class="codein" placeholder="8-character code" maxlength="8"><button class="btn" id="codeBtn">Submit</button><span id="codeMsg" class="muted"></span></div>' +
+      '<p>' + (/^mock/.test(L.id) ? "Score 66% or better and the grader prints a completion code. Enter it here:" : "When every check passes, the grader prints a completion code. Enter it here:") + '</p><div class="row"><input id="code" class="codein" placeholder="8-character code" maxlength="8"><button class="btn" id="codeBtn">Submit</button><span id="codeMsg" class="muted"></span></div>' +
       (L.solution ? '<details class="sol"><summary>Solution (try first)</summary>' + L.solution + "</details>" : "") +
       '<h3>4. Clean up</h3><pre><code>./labs/cka ' + esc(L.id) + " reset</code></pre>" +
       (L.rke2 ? '<div class="note"><b>RKE2 vs exam (kubeadm)</b>' + L.rke2 + "</div>" : "");
@@ -378,7 +379,7 @@
     $("#codeBtn").onclick = async () => {
       const v = $("#code").value.trim().toLowerCase(), want = await codeFor(L.id), msg = $("#codeMsg");
       if (want === null ? /^[0-9a-f]{8}$/.test(v) : v === want) {
-        S.live[L.id] = today(); save(); award("live:" + L.id, XP.live, "live lab passed"); msg.innerHTML = '<span class="okc">Accepted. Nice work.</span>'; renderSidebar(parse());
+        S.live[L.id] = today(); save(); award("live:" + L.id, /^mock/.test(L.id) ? XP.boss : XP.live, /^mock/.test(L.id) ? "mock exam passed" : "live lab passed"); msg.innerHTML = '<span class="okc">Accepted. Nice work.</span>'; renderSidebar(parse());
       } else msg.innerHTML = '<span class="bad">That code doesn\'t match this lab. Run the check again.</span>';
     };
   }
@@ -457,6 +458,8 @@
   }
 
   K8S.start = function () {
+    const dayNum = (m) => ((m.kind || "day") === "day" ? parseInt(String(m.id).replace(/\D/g, ""), 10) || 0 : 1000);
+    K8S.modules.sort((a, b) => dayNum(a) - dayNum(b));
     resolve();
     const root = document.documentElement, vt = root.getAttribute("data-theme");
     if (S.theme === "dark" || (S.theme == null && (vt === "dark" || (!vt && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)))) root.classList.add("dark");

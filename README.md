@@ -48,8 +48,12 @@ labs/cka, labs/lib.sh            live-lab runner and grading helpers
 labs/lab.d/<id>.sh               one file per lab: tasks(), setup(), check(), reset()
 ```
 
+## Mock exams
+
+`./labs/cka mock1 setup` and `mock2 setup` build a full exam scenario in one namespace (17 and 16 weighted tasks across every domain). Work it for 120 minutes, then `check` prints per-task PASS/FAIL and a score; 66% or better prints the completion code. `reset` cleans up, including the cluster-scoped objects (all prefixed `cka-m1`/`cka-m2`).
+
 ## Status
 
-- Days 1-7: full missions (learn, simulator, live lab, quiz)
-- Days 8, 9, 11: built from the reference library, each with a live lab (Services/DNS, NetworkPolicy, broken-app incident)
-- Days 10, 12-14 and the gov/STIG side quest: study briefs for now; full missions and the two mock-exam graders next
+- Days 1-14: complete. Every day has lessons, simulator drills, quizzes and a live lab; Days 13 and 14 are the two mock exams.
+- Side quests: government Kubernetes (CIS profile, Pod Security restricted lab, STIG evidence, FIPS, air-gap) and a Cilium/Linux deep dive.
+- The live-lab graders have only been tested against a fake cluster so far. Expect to fix small things on first real runs.
