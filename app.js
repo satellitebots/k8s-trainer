@@ -169,7 +169,9 @@
     h += "<h2>Campaign map</h2><div class=\"map\">";
     days.forEach((m, i) => {
       const p = modProgress(m), cls = p >= 1 ? "done" : p > 0 ? "part" : "", isToday = cd === i + 1;
-      h += '<a class="tile ' + cls + (isToday ? " today" : "") + (m.boss ? " boss" : "") + '" href="#/m/' + m.id + '"><span class="dn">Day ' + (i + 1) + "</span><b>" + esc(m.short) + '</b><span class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></span></a>';
+      let dl = "";
+      if (S.start) { const d = new Date(S.start + "T00:00:00"); d.setDate(d.getDate() + i); dl = " · " + d.toLocaleDateString(undefined, { weekday: "short" }) + " " + (d.getMonth() + 1) + "/" + d.getDate(); }
+      h += '<a class="tile ' + cls + (isToday ? " today" : "") + (m.boss ? " boss" : "") + '" href="#/m/' + m.id + '"><span class="dn">Day ' + (i + 1) + dl + "</span><b>" + esc(m.short) + '</b><span class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></span></a>';
     });
     h += "</div>";
     h += '<div class="two"><div class="panel"><h3>Readiness by exam domain</h3>' + Object.keys(DOMAINS).map((d) =>
@@ -461,6 +463,10 @@
     const dayNum = (m) => ((m.kind || "day") === "day" ? parseInt(String(m.id).replace(/\D/g, ""), 10) || 0 : 1000);
     K8S.modules.sort((a, b) => dayNum(a) - dayNum(b));
     resolve();
+    const cfg = K8S.config || {};
+    if (!S.start && cfg.start) S.start = cfg.start;
+    if (!S.exam && cfg.exam) S.exam = cfg.exam;
+    save();
     const root = document.documentElement, vt = root.getAttribute("data-theme");
     if (S.theme === "dark" || (S.theme == null && (vt === "dark" || (!vt && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)))) root.classList.add("dark");
     if (S.theme) root.removeAttribute("data-theme");

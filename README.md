@@ -13,6 +13,28 @@ Sections are tagged **core** (on the exam), **hard** (on the exam, and where peo
 
 The exam uses kubeadm. My clusters use RKE2. Every section that touches the node shows both: the kubeadm way for the exam, and the RKE2 paths and commands for practice.
 
+## Schedule
+
+Exam: **Sunday, January 3, 2027**. The dates live in `campaign/config.js` and can be changed on the dashboard.
+
+| Day | Date | Mission |
+| --- | --- | --- |
+| 1 | Sun Dec 20 | Terminal & exam ops |
+| 2 | Mon Dec 21 | Architecture & install |
+| 3 | Tue Dec 22 | Upgrades & etcd |
+| 4 | Wed Dec 23 | RBAC & access |
+| 5 | Thu Dec 24 | Workloads |
+| 6 | Fri Dec 25 | Scheduling |
+| 7 | Sat Dec 26 | Storage |
+| 8 | Sun Dec 27 | Networking I: Services, DNS, CNI |
+| 9 | Mon Dec 28 | Networking II: NetworkPolicy, Ingress, Gateway |
+| 10 | Tue Dec 29 | Helm, Kustomize, CRDs |
+| 11 | Wed Dec 30 | Troubleshooting I: apps and networking |
+| 12 | Thu Dec 31 | Troubleshooting II: nodes and control plane |
+| 13 | Fri Jan 1 | Mock exam 1 (+ killer.sh session 1) |
+| 14 | Sat Jan 2 | Mock exam 2 (+ killer.sh session 2), exam-day checklist |
+| Exam | Sun Jan 3 | CKA |
+
 ## Run the trainer
 
 No build step. Open `index.html`, or serve the folder:
