@@ -60,6 +60,10 @@ Copy `labs/` to a machine that can reach your cluster (or onto an RKE2 server no
 - Environment overrides: `CKA_IMG` (default `nginx:1.27`, point it at a private registry if air-gapped), `CKA_NODE` (target node for node labs), `CKA_ANS` (answers dir, default `~/cka-answers`), `CKA_YES=1` (skip confirmations).
 - With no `KUBECONFIG` set on an RKE2 server, the runner uses `/etc/rancher/rke2/rke2.yaml` and RKE2's bundled kubectl.
 
+## Cluster Arcade (gamify/)
+
+`gamify/` is a game sub-project: seven worlds that follow the CKA domains, 20 games plus a boss per world, a daily challenge and trophies. Most puzzles are generated and scored by code that applies the real rules (NetworkPolicy, scheduler filtering, RBAC, PV binding, DNS search paths, rollout/PDB/HPA math). Bosses draw from the campaign's quiz bank. Open `gamify/` from the top bar. `node gamify/tests/run.js` re-checks every game's answers and must print 0 failing games before you push. See `gamify/README.md`.
+
 ## Layout
 
 ```
@@ -68,6 +72,7 @@ campaign/                        the 14 days and side quests
 content/                         deep-dive reference library (networking, Cilium, troubleshooting); days pull sections from here
 labs/cka, labs/lib.sh            live-lab runner and grading helpers
 labs/lab.d/<id>.sh               one file per lab: tasks(), setup(), check(), reset()
+gamify/                          Cluster Arcade (games + self-tests)
 ```
 
 ## Mock exams

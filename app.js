@@ -180,6 +180,7 @@
     h += '<div class="panel"><h3>Badges</h3><div class="badges">' + BADGES.map((b) => '<div class="badge ' + (S.badges[b.id] ? "got" : "") + '" title="' + esc(b.desc) + '"><b>' + esc(b.name) + "</b><span>" + esc(b.desc) + "</span></div>").join("") + "</div></div></div>";
     const sides = K8S.modules.filter((m) => m.kind === "side");
     if (sides.length) {
+      h += '<a class="card" href="gamify/" style="display:block;margin:18px 0"><h3>Cluster Arcade</h3><p>Drill the same skills as games: NetworkPolicy, scheduling, RBAC, PV binding, DNS, rollouts, kubectl and triage. The puzzles are generated and the answers are computed. Separate XP and trophies.</p></a>';
       h += "<h2>Side quests</h2><div class=\"cards\">" + sides.map((m) => '<a class="card" href="#/m/' + m.id + '"><h3>' + esc(m.title) + "</h3><p>" + esc(m.blurb || "") + "</p></a>").join("") + "</div>";
     }
     return h;

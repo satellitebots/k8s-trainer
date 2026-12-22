@@ -7,6 +7,7 @@ fs.readdirSync(path.join(dir, "games")).forEach(f => require(path.join(dir, "gam
 const A = globalThis.ARCADE;
 const checks = {};
 fs.readdirSync(__dirname).filter(f => f.startsWith("check_")).forEach(f => Object.assign(checks, require(path.join(__dirname, f))(A)));
+globalThis.__checks = checks; // lets composite games reuse the per-game checkers
 let fail = 0, total = 0;
 for (const g of A.games) {
   const chk = checks[g.id];
