@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎮%3C/text%3E%3C/svg%3E">
+<title>Cluster Arcade · CKA</title>
+<link rel="stylesheet" href="assets/game.css">
+</head>
+<body>
+<header class="hud">
+  <a href="#/" class="logo">Cluster <b>Arcade</b></a>
+  <div class="hud-stats">
+    <span class="lvl" id="hud-lvl" title="Level">Lv 1</span>
+    <span class="xpbar" title="XP to next level"><i id="hud-xp"></i></span>
+    <span class="streak" id="hud-streak" title="Daily streak">🔥 0</span>
+  </div>
+  <nav class="hud-nav">
+    <a href="#/daily">Daily</a>
+    <a href="#/trophies">Trophies</a>
+    <a href="../" title="Back to the CKA Campaign">Campaign</a>
+    <button id="snd" class="iconbtn" aria-label="Toggle sound">🔊</button>
+  </nav>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+<canvas id="fx"></canvas>
+<!-- campaign data: the bosses draw from its quiz bank (the campaign itself is never started here) -->
+<script src="../app.js"></script>
+<script src="../content/m0-start.js"></script>
+<script src="../content/m1-core.js"></script>
+<script src="../content/m2-linuxnet.js"></script>
+<script src="../content/m3-podnet.js"></script>
+<script src="../content/m4-services.js"></script>
+<script src="../content/m5-cni.js"></script>
+<script src="../content/m6-cilium.js"></script>
+<script src="../content/m7-policy.js"></script>
+<script src="../content/m8-ingress.js"></script>
+<script src="../content/m9-troubleshoot.js"></script>
+<script src="../content/m10-cumulative.js"></script>
+<script src="../campaign/day01-terminal.js"></script>
+<script src="../campaign/day02-architecture.js"></script>
+<script src="../campaign/day03-lifecycle.js"></script>
+<script src="../campaign/day04-rbac.js"></script>
+<script src="../campaign/day05-workloads.js"></script>
+<script src="../campaign/day06-scheduling.js"></script>
+<script src="../campaign/day07-storage.js"></script>
+<script src="../campaign/days-upcoming.js"></script>
+<script src="../campaign/day10-helm.js"></script>
+<script src="../campaign/day12-nodes.js"></script>
+<script src="../campaign/day13-14-gov.js"></script>
+<script src="../campaign/cheatsheet.js"></script>
+<script src="../campaign/config.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/games/terminal.js"></script>
+<script src="assets/games/controlplane.js"></script>
+<script src="assets/games/workloads.js"></script>
+<script src="assets/games/storage.js"></script>
+<script src="assets/games/networking.js"></script>
+<script src="assets/games/ops.js"></script>
+<script src="assets/games/final.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
